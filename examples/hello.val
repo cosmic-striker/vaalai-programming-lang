@@ -1,0 +1,8 @@
+let port = 8080;
+const greeting = "hello";
+
+route GET "/" {
+  respond(200, greeting);
+}
+
+serve(port);

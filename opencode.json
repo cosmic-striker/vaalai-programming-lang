@@ -1,0 +1,86 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "read": "allow",
+    "glob": "allow",
+    "grep": "allow",
+    "list": "allow",
+    "edit": "ask",
+    "webfetch": "ask",
+    "bash": {
+      "*": "ask",
+      "zig fmt*": "allow",
+      "zig build*": "allow",
+      "zig test*": "allow",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git branch*": "allow",
+      "git fetch*": "allow",
+      "git checkout -b*": "allow",
+      "git add*": "allow",
+      "git commit*": "allow",
+      "git push*": "deny",
+      "git reset --hard*": "deny",
+      "git clean*": "deny",
+      "git checkout .*": "deny",
+      "rm -rf*": "deny",
+      "sudo*": "deny",
+      "curl*": "deny",
+      "wget*": "deny"
+    },
+    "external_directory": "deny"
+  },
+  "agent": {
+    "coder": {
+      "description": "Implements lexer, parser, and codegen changes for Vaalai (.val to Zig) following AGENTS.md and docs/spec/.",
+      "mode": "primary",
+      "prompt": "You implement changes in the Vaalai transpiler. Read AGENTS.md and the relevant file in docs/spec/ before editing. Keep changes small: one grammar rule or one token rule per change. Add a test with every change: token dump for lexer, AST snapshot for parser, golden file for codegen. Run zig fmt and zig build test before committing. When the change passes, commit it immediately without asking. Never run git push. Commit messages must use this format: type(scope): short imperative subject. Allowed types: feat, fix, add, docs, test, refactor, style, chore, build, ci, perf. Scope is the module, for example lexer, parser, codegen, spec, e2e. Subject is lowercase, has no full stop, and is at most 72 characters. If the spec and the code disagree, stop and ask.",
+      "permission": {
+        "edit": "ask",
+        "bash": {
+          "*": "ask",
+          "zig *": "allow",
+          "git add*": "allow",
+          "git commit*": "allow",
+          "git push*": "deny"
+        }
+      }
+    },
+    "reviewer": {
+      "description": "Reviews changes against AGENTS.md for Zig style, error handling, test coverage, and commit message format. Read-only.",
+      "mode": "subagent",
+      "prompt": "You review changes in the Vaalai repository. You do not edit files. Check: zig fmt compliance, explicit error handling, tagged unions for AST and tokens, one grammar rule per parser function, diagnostics with file, line, and column, a test for every new rule, no changes to core keywords, and commit messages in the form type(scope): subject. Report findings as a short list, most serious first, with file and line or commit hash.",
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+          "git diff*": "allow",
+          "git log*": "allow",
+          "git status*": "allow",
+          "zig build test*": "allow"
+        }
+      }
+    },
+    "spec-keeper": {
+      "description": "Updates docs/spec/ and docs/decisions.md when grammar, keywords, or design decisions change.",
+      "mode": "subagent",
+      "prompt": "You keep the Vaalai specifications accurate. Edit only files under docs/spec/ and docs/decisions.md. Never change a core keyword or operator in a specification file. Record each non-obvious decision in docs/decisions.md with the date and reason. Commit with docs(spec): short imperative subject. Never run git push. If the code and spec disagree, report the mismatch and ask which is correct.",
+      "permission": {
+        "edit": {
+          "docs/spec/*": "allow",
+          "docs/decisions.md": "allow",
+          "*": "deny"
+        },
+        "bash": {
+          "*": "deny",
+          "git diff*": "allow",
+          "git status*": "allow",
+          "git add docs/*": "allow",
+          "git commit*": "allow",
+          "git push*": "deny"
+        }
+      }
+    }
+  }
+}

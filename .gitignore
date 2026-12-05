@@ -1,0 +1,34 @@
+# Zig build output and cache
+zig-out/
+.zig-cache/
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# OpenCode local state (keep opencode.json and .opencode/skill/ committed)
+.opencode/cache/
+.opencode/tmp/
+.opencode/local.json
+
+# Local environment files (never commit secrets)
+.env
+.env.*
+
+# Compiled binaries and generated outputs
+*.o
+*.obj
+*.exe
+*.pdb
+*.dll
+!tests/golden/expected/*.zig
+
+# Node and Python tooling, in case you add it later
+node_modules/
+__pycache__/
+*.pyc

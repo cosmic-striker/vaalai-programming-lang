@@ -1,0 +1,10 @@
+.{
+    .name = .val,
+    .version = "0.0.1",
+    .fingerprint = 0x97dfba65e09e6a1a,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{ "build.zig", "build.zig.zon", "src" },
+    .dependencies = .{
+        // http.zig: add after confirming the URL and hash (see docs/decisions.md)
+    },
+}

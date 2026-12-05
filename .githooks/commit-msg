@@ -1,0 +1,8 @@
+#!/bin/sh
+msg=$(head -n1 "$1")
+pattern='^(feat|fix|add|docs|test|refactor|style|chore|build|ci|perf)\([a-z]+\): [a-z][^.]{0,71}$'
+if ! echo "$msg" | grep -Eq "$pattern"; then
+  echo "Commit message must look like: type(scope): lowercase subject"
+  echo "Got: $msg"
+  exit 1
+fi
