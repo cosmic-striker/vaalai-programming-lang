@@ -93,6 +93,24 @@ test "second dot is an invalid character" {
     try expectDiagnostic(.invalid_character, 1, 4, diagnostic);
 }
 
+test "invalid character after a number cleans up tokens" {
+    var diagnostic: lexer.Diagnostic = undefined;
+
+    try std.testing.expectError(
+        error.InvalidCharacter,
+        lexer.lex(std.testing.allocator, "1 @", &diagnostic),
+    );
+}
+
+test "invalid number after a number cleans up tokens" {
+    var diagnostic: lexer.Diagnostic = undefined;
+
+    try std.testing.expectError(
+        error.InvalidNumber,
+        lexer.lex(std.testing.allocator, "1 2.", &diagnostic),
+    );
+}
+
 test "empty input yields only an eof token" {
     var diagnostic: lexer.Diagnostic = undefined;
     const tokens = try lexer.lex(std.testing.allocator, "", &diagnostic);
