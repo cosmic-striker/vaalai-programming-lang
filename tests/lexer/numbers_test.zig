@@ -50,3 +50,33 @@ test "invalid number diagnostic position" {
     try std.testing.expectEqual(@as(u32, 2), diagnostic.line);
     try std.testing.expectEqual(@as(u32, 3), diagnostic.column);
 }
+
+test "trailing decimal point is an invalid number" {
+    var diagnostic: lexer.Diagnostic = undefined;
+
+    try std.testing.expectError(
+        error.InvalidNumber,
+        lexer.lex(std.testing.allocator, "1.", &diagnostic),
+    );
+}
+
+test "unexpected character is invalid" {
+    var diagnostic: lexer.Diagnostic = undefined;
+
+    try std.testing.expectError(
+        error.InvalidCharacter,
+        lexer.lex(std.testing.allocator, "@", &diagnostic),
+    );
+}
+
+test "empty input yields only an eof token" {
+    var diagnostic: lexer.Diagnostic = undefined;
+    const tokens = try lexer.lex(std.testing.allocator, "", &diagnostic);
+    defer std.testing.allocator.free(tokens);
+
+    try std.testing.expectEqual(@as(usize, 1), tokens.len);
+    try std.testing.expect(tokens[0].kind == .eof);
+    try std.testing.expectEqualStrings("", tokens[0].text);
+    try std.testing.expectEqual(@as(u32, 1), tokens[0].line);
+    try std.testing.expectEqual(@as(u32, 1), tokens[0].column);
+}
