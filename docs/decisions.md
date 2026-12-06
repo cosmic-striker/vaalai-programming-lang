@@ -21,3 +21,11 @@
 - Empty input yields only an `eof` token at line 1, column 1. Invalid numbers
   are reported at the start of the number token; invalid characters at the
   offending character.
+- Added the core EBNF grammar (program, statements, expressions, and operator
+  precedence) to `docs/spec/00-core.md`. The existing number token rule,
+  examples, and edge cases are retained. Reason: establishes a parser baseline
+  for the shared grammar.
+- Identifiers, string and escape rules, comments, backend keywords (`route`,
+  `serve`, `respond`), and the helper nonterminals `type`, `args`, `array_lit`,
+  `object_lit`, and `fn_expr` remain open; they are referenced but not yet
+  specified, and no productions were invented for them.

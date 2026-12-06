@@ -1,6 +1,46 @@
 # Vaalai Core Specification
 
-Status: draft. Source of truth for the shared grammar. Copy the core grammar from the project report here.
+Status: draft. Source of truth for the shared grammar.
+
+## Grammar
+
+The core grammar is expressed in EBNF. Terminals are written as quoted
+literals; `IDENT` and `NUMBER`/`STRING` are token classes defined elsewhere in
+the spec.
+
+```ebnf
+program     = { statement } ;
+statement   = var_decl | expr_stmt | block | if_stmt | while_stmt | return_stmt ;
+var_decl    = ( "let" | "const" ) IDENT [ ":" type ] "=" expr ";" ;
+block       = "{" { statement } "}" ;
+if_stmt     = "if" "(" expr ")" block [ "else" ( if_stmt | block ) ] ;
+while_stmt  = "while" "(" expr ")" block ;
+return_stmt = "return" [ expr ] ";" ;
+expr_stmt   = expr ";" ;
+expr        = assign ;
+assign      = IDENT "=" assign | logic_or ;
+logic_or    = logic_and { "||" logic_and } ;
+logic_and   = equality { "&&" equality } ;
+equality    = compare { ( "==" | "!=" ) compare } ;
+compare     = term { ( "<" | ">" | "<=" | ">=" ) term } ;
+term        = factor { ( "+" | "-" ) factor } ;
+factor      = unary { ( "*" | "/" | "%" ) unary } ;
+unary       = ( "!" | "-" ) unary | postfix ;
+postfix     = primary { "(" args ")" | "." IDENT | "[" expr "]" } ;
+primary     = NUMBER | STRING | "true" | "false" | "null" | IDENT | "(" expr ")" | array_lit | object_lit | fn_expr ;
+```
+
+Helper nonterminals `type`, `args`, `array_lit`, `object_lit`, and `fn_expr`
+are referenced by the grammar above but are not yet specified.
+
+## Open
+
+The following are not yet defined:
+
+- identifier rule
+- string and escape rules
+- comments
+- backend keywords: `route`, `serve`, `respond`
 
 ## Lexical structure
 
