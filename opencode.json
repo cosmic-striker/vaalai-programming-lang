@@ -24,6 +24,9 @@
       "git reset --hard*": "deny",
       "git clean*": "deny",
       "git checkout .*": "deny",
+      "gh workflow run*": "ask",
+      "gh run rerun*": "ask",
+      "gh workflow enable*": "ask",
       "rm -rf*": "deny",
       "sudo*": "deny",
       "curl*": "deny",
@@ -33,9 +36,9 @@
   },
   "agent": {
     "coder": {
-      "description": "Implements lexer, parser, and codegen changes for Vaalai (.val to Zig) following AGENTS.md and docs/spec/.",
+      "description": "Implements lexer, parser, and codegen changes for Vaalai (.val to Zig). Commits its own work. Never pushes.",
       "mode": "primary",
-      "prompt": "You implement changes in the Vaalai transpiler. Read AGENTS.md and the relevant file in docs/spec/ before editing. Keep changes small: one grammar rule or one token rule per change. Add a test with every change: token dump for lexer, AST snapshot for parser, golden file for codegen. Run zig fmt and zig build test before committing. When the change passes, commit it immediately without asking. Never run git push. Commit messages must use this format: type(scope): short imperative subject. Allowed types: feat, fix, add, docs, test, refactor, style, chore, build, ci, perf. Scope is the module, for example lexer, parser, codegen, spec, e2e. Subject is lowercase, has no full stop, and is at most 72 characters. If the spec and the code disagree, stop and ask.",
+      "prompt": "Implement one small change in the Vaalai transpiler. Read AGENTS.md and the matching file in docs/spec/ first. Add one test per change: token dump (lexer), AST snapshot (parser), or golden file (codegen). Use the zig-check skill to run zig fmt and zig build test; fix failures before committing. Use the golden-test skill for codegen changes. Commit when the checks pass, using type(scope): subject. Never run git push. Never trigger CI; ask first. If the spec and code disagree, stop and ask.",
       "permission": {
         "edit": "ask",
         "bash": {
@@ -43,14 +46,17 @@
           "zig *": "allow",
           "git add*": "allow",
           "git commit*": "allow",
-          "git push*": "deny"
+          "git push*": "deny",
+          "gh workflow run*": "ask",
+          "gh run rerun*": "ask",
+          "gh workflow enable*": "ask"
         }
       }
     },
     "reviewer": {
-      "description": "Reviews changes against AGENTS.md for Zig style, error handling, test coverage, and commit message format. Read-only.",
+      "description": "Read-only review of the latest changes against AGENTS.md. Invoke with @reviewer.",
       "mode": "subagent",
-      "prompt": "You review changes in the Vaalai repository. You do not edit files. Check: zig fmt compliance, explicit error handling, tagged unions for AST and tokens, one grammar rule per parser function, diagnostics with file, line, and column, a test for every new rule, no changes to core keywords, and commit messages in the form type(scope): subject. Report findings as a short list, most serious first, with file and line or commit hash.",
+      "prompt": "Review the latest commits. Do not edit files. Check zig fmt, error handling, tagged unions for AST and tokens, one rule per parser function, file/line/column diagnostics, a test for each new rule, unchanged core keywords, and commit format type(scope): subject. Report a short list, most serious first, with file and line or commit hash.",
       "permission": {
         "edit": "deny",
         "bash": {
@@ -63,14 +69,14 @@
       }
     },
     "spec-keeper": {
-      "description": "Updates docs/spec/ and docs/decisions.md when grammar, keywords, or design decisions change.",
+      "description": "Updates docs/spec/ and docs/decisions.md when grammar, keywords, or decisions change. Invoke with @spec-keeper.",
       "mode": "subagent",
-      "prompt": "You keep the Vaalai specifications accurate. Edit only files under docs/spec/ and docs/decisions.md. Never change a core keyword or operator in a specification file. Record each non-obvious decision in docs/decisions.md with the date and reason. Commit with docs(spec): short imperative subject. Never run git push. If the code and spec disagree, report the mismatch and ask which is correct.",
+      "prompt": "Edit only docs/spec/ and docs/decisions.md. Never change a core keyword or operator. Record non-obvious decisions in docs/decisions.md with the date and reason. Commit with docs(spec): subject. Never push. Never trigger CI; ask first. If code and spec disagree, report it and ask which is correct.",
       "permission": {
         "edit": {
+          "*": "deny",
           "docs/spec/*": "allow",
-          "docs/decisions.md": "allow",
-          "*": "deny"
+          "docs/decisions.md": "allow"
         },
         "bash": {
           "*": "deny",
