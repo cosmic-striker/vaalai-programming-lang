@@ -4,11 +4,19 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
+    // One token module instance keeps token types identical everywhere.
+    const token_module = b.createModule(.{
+        .root_source_file = b.path("src/token.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+
     const root_module = b.createModule(.{
         .root_source_file = b.path("src/main.zig"),
         .target = target,
         .optimize = optimize,
     });
+    root_module.addImport("token", token_module);
 
     const exe = b.addExecutable(.{
         .name = "val",
@@ -29,6 +37,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
+    lexer_module.addImport("token", token_module);
     const lexer_root = b.createModule(.{
         .root_source_file = b.path("tests/lexer/numbers_test.zig"),
         .target = target,
@@ -39,11 +48,6 @@ pub fn build(b: *std.Build) void {
     const lexer_tests = b.addTest(.{ .root_module = lexer_root });
     test_step.dependOn(&b.addRunArtifact(lexer_tests).step);
 
-    const token_module = b.createModule(.{
-        .root_source_file = b.path("src/token.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
     const keywords_root = b.createModule(.{
         .root_source_file = b.path("tests/lexer/keywords_test.zig"),
         .target = target,

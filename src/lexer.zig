@@ -1,6 +1,6 @@
 const std = @import("std");
 const diagnostics = @import("diagnostics.zig");
-const token = @import("token.zig");
+const token = @import("token");
 
 pub const Token = struct {
     kind: token.Kind,
