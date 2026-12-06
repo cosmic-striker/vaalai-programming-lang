@@ -17,6 +17,17 @@ fn dumpTokens(allocator: std.mem.Allocator, tokens: []const lexer.Token) ![]u8 {
     return out.toOwnedSlice();
 }
 
+fn expectDiagnostic(
+    expected_kind: lexer.DiagnosticKind,
+    expected_line: u32,
+    expected_column: u32,
+    diagnostic: lexer.Diagnostic,
+) !void {
+    try std.testing.expectEqual(expected_kind, diagnostic.kind);
+    try std.testing.expectEqual(expected_line, diagnostic.line);
+    try std.testing.expectEqual(expected_column, diagnostic.column);
+}
+
 test "number token dump" {
     const source = "0 42 3.14 100.0\n7";
 
@@ -46,9 +57,7 @@ test "invalid number diagnostic position" {
         lexer.lex(std.testing.allocator, "\n  12.", &diagnostic),
     );
 
-    try std.testing.expectEqual(lexer.DiagnosticKind.invalid_number, diagnostic.kind);
-    try std.testing.expectEqual(@as(u32, 2), diagnostic.line);
-    try std.testing.expectEqual(@as(u32, 3), diagnostic.column);
+    try expectDiagnostic(.invalid_number, 2, 3, diagnostic);
 }
 
 test "trailing decimal point is an invalid number" {
@@ -58,6 +67,8 @@ test "trailing decimal point is an invalid number" {
         error.InvalidNumber,
         lexer.lex(std.testing.allocator, "1.", &diagnostic),
     );
+
+    try expectDiagnostic(.invalid_number, 1, 1, diagnostic);
 }
 
 test "unexpected character is invalid" {
@@ -67,6 +78,19 @@ test "unexpected character is invalid" {
         error.InvalidCharacter,
         lexer.lex(std.testing.allocator, "@", &diagnostic),
     );
+
+    try expectDiagnostic(.invalid_character, 1, 1, diagnostic);
+}
+
+test "second dot is an invalid character" {
+    var diagnostic: lexer.Diagnostic = undefined;
+
+    try std.testing.expectError(
+        error.InvalidCharacter,
+        lexer.lex(std.testing.allocator, "1.2.3", &diagnostic),
+    );
+
+    try expectDiagnostic(.invalid_character, 1, 4, diagnostic);
 }
 
 test "empty input yields only an eof token" {
