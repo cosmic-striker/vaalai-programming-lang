@@ -91,7 +91,3 @@ pub fn lex(
 
     return tokens.toOwnedSlice(allocator);
 }
-
-test "lexer keywords" {
-    try std.testing.expect(token.keywords.len == 10);
-}

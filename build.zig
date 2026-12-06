@@ -38,4 +38,19 @@ pub fn build(b: *std.Build) void {
 
     const lexer_tests = b.addTest(.{ .root_module = lexer_root });
     test_step.dependOn(&b.addRunArtifact(lexer_tests).step);
+
+    const token_module = b.createModule(.{
+        .root_source_file = b.path("src/token.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    const keywords_root = b.createModule(.{
+        .root_source_file = b.path("tests/lexer/keywords_test.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    keywords_root.addImport("token", token_module);
+
+    const keyword_tests = b.addTest(.{ .root_module = keywords_root });
+    test_step.dependOn(&b.addRunArtifact(keyword_tests).step);
 }
