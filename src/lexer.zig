@@ -8,7 +8,71 @@ pub const Token = struct {
     column: u32,
 };
 
-// TODO: implement tokenisation (week 1-2). Add token dump tests in tests/lexer/.
-test "lexer placeholder" {
+pub const LexError = error{ InvalidCharacter, InvalidNumber };
+
+/// Tokenise `source`. The returned tokens reference `source`; the caller owns
+/// only the token slice and must free it with `allocator`.
+pub fn lex(allocator: std.mem.Allocator, source: []const u8) (LexError || std.mem.Allocator.Error)![]Token {
+    var tokens: std.ArrayList(Token) = .empty;
+    errdefer tokens.deinit(allocator);
+
+    var index: usize = 0;
+    var line: u32 = 1;
+    var column: u32 = 1;
+
+    while (index < source.len) {
+        const char = source[index];
+        switch (char) {
+            ' ', '\t', '\r' => {
+                index += 1;
+                column += 1;
+            },
+            '\n' => {
+                index += 1;
+                line += 1;
+                column = 1;
+            },
+            '0'...'9' => {
+                const start = index;
+                const token_line = line;
+                const token_column = column;
+
+                while (index < source.len and std.ascii.isDigit(source[index])) : (index += 1) {
+                    column += 1;
+                }
+
+                if (index < source.len and source[index] == '.') {
+                    if (index + 1 >= source.len or !std.ascii.isDigit(source[index + 1])) {
+                        return error.InvalidNumber;
+                    }
+                    index += 1;
+                    column += 1;
+                    while (index < source.len and std.ascii.isDigit(source[index])) : (index += 1) {
+                        column += 1;
+                    }
+                }
+
+                try tokens.append(allocator, .{
+                    .kind = .number,
+                    .text = source[start..index],
+                    .line = token_line,
+                    .column = token_column,
+                });
+            },
+            else => return error.InvalidCharacter,
+        }
+    }
+
+    try tokens.append(allocator, .{
+        .kind = .eof,
+        .text = source[source.len..],
+        .line = line,
+        .column = column,
+    });
+
+    return tokens.toOwnedSlice(allocator);
+}
+
+test "lexer keywords" {
     try std.testing.expect(token.keywords.len == 10);
 }

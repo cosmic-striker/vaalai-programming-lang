@@ -21,5 +21,21 @@ pub fn build(b: *std.Build) void {
     b.step("run", "Run the Vaalai compiler").dependOn(&run.step);
 
     const tests = b.addTest(.{ .root_module = root_module });
-    b.step("test", "Run tests").dependOn(&b.addRunArtifact(tests).step);
+    const test_step = b.step("test", "Run tests");
+    test_step.dependOn(&b.addRunArtifact(tests).step);
+
+    const lexer_module = b.createModule(.{
+        .root_source_file = b.path("src/lexer.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    const lexer_root = b.createModule(.{
+        .root_source_file = b.path("tests/lexer/numbers_test.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    lexer_root.addImport("lexer", lexer_module);
+
+    const lexer_tests = b.addTest(.{ .root_module = lexer_root });
+    test_step.dependOn(&b.addRunArtifact(lexer_tests).step);
 }
