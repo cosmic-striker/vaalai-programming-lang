@@ -1,4 +1,5 @@
 const std = @import("std");
+const diagnostics = @import("diagnostics.zig");
 const token = @import("token.zig");
 
 pub const Token = struct {
@@ -8,11 +9,17 @@ pub const Token = struct {
     column: u32,
 };
 
-pub const LexError = error{ InvalidCharacter, InvalidNumber };
+pub const Diagnostic = diagnostics.Diagnostic;
+pub const DiagnosticKind = diagnostics.Kind;
 
 /// Tokenise `source`. The returned tokens reference `source`; the caller owns
-/// only the token slice and must free it with `allocator`.
-pub fn lex(allocator: std.mem.Allocator, source: []const u8) (LexError || std.mem.Allocator.Error)![]Token {
+/// only the token slice and must free it with `allocator`. On a lexical error,
+/// `diagnostic` is set to the position of the offending token.
+pub fn lex(
+    allocator: std.mem.Allocator,
+    source: []const u8,
+    diagnostic: *Diagnostic,
+) (error{ InvalidCharacter, InvalidNumber } || std.mem.Allocator.Error)![]Token {
     var tokens: std.ArrayList(Token) = .empty;
     errdefer tokens.deinit(allocator);
 
@@ -43,6 +50,11 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) (LexError || std.me
 
                 if (index < source.len and source[index] == '.') {
                     if (index + 1 >= source.len or !std.ascii.isDigit(source[index + 1])) {
+                        diagnostic.* = .{
+                            .kind = .invalid_number,
+                            .line = token_line,
+                            .column = token_column,
+                        };
                         return error.InvalidNumber;
                     }
                     index += 1;
@@ -59,7 +71,14 @@ pub fn lex(allocator: std.mem.Allocator, source: []const u8) (LexError || std.me
                     .column = token_column,
                 });
             },
-            else => return error.InvalidCharacter,
+            else => {
+                diagnostic.* = .{
+                    .kind = .invalid_character,
+                    .line = line,
+                    .column = column,
+                };
+                return error.InvalidCharacter;
+            },
         }
     }
 
