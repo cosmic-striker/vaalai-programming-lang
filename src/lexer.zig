@@ -12,6 +12,17 @@ pub const Token = struct {
 pub const Diagnostic = diagnostics.Diagnostic;
 pub const DiagnosticKind = diagnostics.Kind;
 
+fn isKeyword(text: []const u8) bool {
+    for (token.keywords) |keyword| {
+        if (std.mem.eql(u8, keyword, text)) return true;
+    }
+    return false;
+}
+
+fn isIdentifierContinue(char: u8) bool {
+    return std.ascii.isAlphanumeric(char) or char == '_';
+}
+
 /// Tokenise `source`. The returned tokens reference `source`; the caller owns
 /// only the token slice and must free it with `allocator`. On a lexical error,
 /// `diagnostic` is set to the position of the offending token.
@@ -67,6 +78,25 @@ pub fn lex(
                 try tokens.append(allocator, .{
                     .kind = .number,
                     .text = source[start..index],
+                    .line = token_line,
+                    .column = token_column,
+                });
+            },
+            'a'...'z', 'A'...'Z', '_' => {
+                const start = index;
+                const token_line = line;
+                const token_column = column;
+
+                index += 1;
+                column += 1;
+                while (index < source.len and isIdentifierContinue(source[index])) : (index += 1) {
+                    column += 1;
+                }
+
+                const text = source[start..index];
+                try tokens.append(allocator, .{
+                    .kind = if (isKeyword(text)) .keyword else .identifier,
+                    .text = text,
                     .line = token_line,
                     .column = token_column,
                 });
