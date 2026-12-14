@@ -2,6 +2,7 @@
 pub const Kind = enum {
     invalid_character,
     invalid_number,
+    unterminated_string,
 };
 
 /// A problem at a source position. The file name will be added later.

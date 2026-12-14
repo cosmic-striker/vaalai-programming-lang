@@ -30,7 +30,7 @@ pub fn lex(
     allocator: std.mem.Allocator,
     source: []const u8,
     diagnostic: *Diagnostic,
-) (error{ InvalidCharacter, InvalidNumber } || std.mem.Allocator.Error)![]Token {
+) (error{ InvalidCharacter, InvalidNumber, UnterminatedString } || std.mem.Allocator.Error)![]Token {
     var tokens: std.ArrayList(Token) = .empty;
     errdefer tokens.deinit(allocator);
 
@@ -97,6 +97,41 @@ pub fn lex(
                 try tokens.append(allocator, .{
                     .kind = if (isKeyword(text)) .keyword else .identifier,
                     .text = text,
+                    .line = token_line,
+                    .column = token_column,
+                });
+            },
+            '"' => {
+                const start = index;
+                const token_line = line;
+                const token_column = column;
+
+                index += 1;
+                column += 1;
+                while (index < source.len and source[index] != '"') {
+                    if (source[index] == '\n') {
+                        line += 1;
+                        column = 1;
+                    } else {
+                        column += 1;
+                    }
+                    index += 1;
+                }
+
+                if (index >= source.len) {
+                    diagnostic.* = .{
+                        .kind = .unterminated_string,
+                        .line = token_line,
+                        .column = token_column,
+                    };
+                    return error.UnterminatedString;
+                }
+
+                index += 1;
+                column += 1;
+                try tokens.append(allocator, .{
+                    .kind = .string,
+                    .text = source[start..index],
                     .line = token_line,
                     .column = token_column,
                 });

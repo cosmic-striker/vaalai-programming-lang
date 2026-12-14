@@ -58,6 +58,16 @@ pub fn build(b: *std.Build) void {
     const identifier_tests = b.addTest(.{ .root_module = identifiers_root });
     test_step.dependOn(&b.addRunArtifact(identifier_tests).step);
 
+    const strings_root = b.createModule(.{
+        .root_source_file = b.path("tests/lexer/strings_test.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    strings_root.addImport("lexer", lexer_module);
+
+    const string_tests = b.addTest(.{ .root_module = strings_root });
+    test_step.dependOn(&b.addRunArtifact(string_tests).step);
+
     const keywords_root = b.createModule(.{
         .root_source_file = b.path("tests/lexer/keywords_test.zig"),
         .target = target,
