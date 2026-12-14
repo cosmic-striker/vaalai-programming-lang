@@ -87,7 +87,10 @@ continues with letters, digits (`0-9`), or underscores.
 
 - The first character is a letter (`a-z`, `A-Z`) or underscore (`_`).
 - Subsequent characters are letters, digits (`0-9`), or underscores.
-- Keywords are identifiers whose text matches the core keyword list. The lexer
-  emits them with kind `keyword`; other identifiers use kind `identifier`.
-- This rule adds no keywords and leaves the existing core keyword list
-  unchanged.
+- The core keywords are exactly: `let`, `const`, `fn`, `if`, `else`, `while`,
+  `return`, `true`, `false`, and `null`. These keywords are reserved and can
+  never be identifiers.
+- The lexer emits a keyword with kind `keyword`; any other identifier uses kind
+  `identifier`.
+- Edge case: `1abc` is tokenised as the number `1` followed by the identifier
+  `abc`, not as a single token.

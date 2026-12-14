@@ -25,13 +25,17 @@
   precedence) to `docs/spec/00-core.md`. The existing number token rule,
   examples, and edge cases are retained. Reason: establishes a parser baseline
   for the shared grammar.
-- Identifiers, string and escape rules, comments, backend keywords (`route`,
-  `serve`, `respond`), and the helper nonterminals `type`, `args`, `array_lit`,
+- String and escape rules, comments, backend keywords (`route`, `serve`,
+  `respond`), and the helper nonterminals `type`, `args`, `array_lit`,
   `object_lit`, and `fn_expr` remain open; they are referenced but not yet
   specified, and no productions were invented for them.
+
+## 2026-12-14
 - Defined identifier and keyword tokens in `docs/spec/00-core.md`: an identifier
   starts with an ASCII letter or underscore and continues with letters, digits,
-  or underscores; keywords are identifiers matching the core keyword list. The
-  identifier bullet was removed from the Open list, while string/escape rules,
-  comments, and backend keywords remain open. Reason: the lexer now tokenises
-  identifiers and classifies keywords, and the spec is being brought in line.
+  or underscores. The core keywords are exactly `let`, `const`, `fn`, `if`,
+  `else`, `while`, `return`, `true`, `false`, and `null`; they are reserved and
+  can never be identifiers. The lexer emits keywords with kind `keyword` and
+  other identifiers with kind `identifier`. Reason: the lexer tokenises
+  keywords and identifiers with distinct kinds, and the spec referred vaguely
+  to the core keyword list while describing keywords as identifiers.
