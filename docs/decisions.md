@@ -25,10 +25,10 @@
   precedence) to `docs/spec/00-core.md`. The existing number token rule,
   examples, and edge cases are retained. Reason: establishes a parser baseline
   for the shared grammar.
-- String and escape rules, comments, backend keywords (`route`, `serve`,
-  `respond`), and the helper nonterminals `type`, `args`, `array_lit`,
-  `object_lit`, and `fn_expr` remain open; they are referenced but not yet
-  specified, and no productions were invented for them.
+- Comments, backend keywords (`route`, `serve`, `respond`), and the helper
+  nonterminals `type`, `args`, `array_lit`, `object_lit`, and `fn_expr` remain
+  open; they are referenced but not yet specified, and no productions were
+  invented for them.
 
 ## 2026-12-14
 - Defined identifier and keyword tokens in `docs/spec/00-core.md`: an identifier
@@ -44,6 +44,9 @@
   escape handling yet. The `string` token's text includes the surrounding
   quotes, so the parser must strip them. An unterminated string is
   `error.UnterminatedString`, reported at the opening quote with diagnostic kind
-  `unterminated_string`. Reason: the lexer now tokenises double-quoted strings
-  with no escapes, includes quotes in the token text, and reports unterminated
-  strings at the opening quote.
+  `unterminated_string`. A string may span multiple lines, and `line` and
+  `column` advance normally across a newline inside it. Columns are 1-based byte
+  offsets, not Unicode character counts, so non-ASCII text affects the columns of
+  later tokens. Reason: the lexer now tokenises double-quoted strings with no
+  escapes, includes quotes in the token text, reports unterminated strings at the
+  opening quote, and tracks positions by byte.

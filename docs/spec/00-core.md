@@ -42,6 +42,10 @@ The following are not yet defined:
 
 ## Lexical structure
 
+Line and column numbers are tracked during lexing. Columns are 1-based byte
+offsets, not Unicode character counts: a non-ASCII character occupies multiple
+bytes, so non-ASCII text changes the columns of later tokens on the same line.
+
 ### Number token
 
 Token kind: `number`.
@@ -108,6 +112,12 @@ string = '"', { any character except '"' }, '"';
 
 Rules and edge cases:
 
+- A string may span multiple lines: a newline is any other character except a
+  double quote, so it is permitted inside a string.
+- `line` and `column` advance normally across a newline inside a string: `line`
+  increases by one and `column` resets to 1.
+- Columns count bytes, not characters. A non-ASCII character inside or outside a
+  string therefore affects the columns of later tokens.
 - The token's text includes the surrounding quotes (for example, the source
   `"hi"` produces a `string` token whose text is `"hi"`). The parser must strip
   the surrounding quotes to obtain the string value.
