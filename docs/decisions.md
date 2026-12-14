@@ -29,3 +29,9 @@
   `serve`, `respond`), and the helper nonterminals `type`, `args`, `array_lit`,
   `object_lit`, and `fn_expr` remain open; they are referenced but not yet
   specified, and no productions were invented for them.
+- Defined identifier and keyword tokens in `docs/spec/00-core.md`: an identifier
+  starts with an ASCII letter or underscore and continues with letters, digits,
+  or underscores; keywords are identifiers matching the core keyword list. The
+  identifier bullet was removed from the Open list, while string/escape rules,
+  comments, and backend keywords remain open. Reason: the lexer now tokenises
+  identifiers and classifies keywords, and the spec is being brought in line.

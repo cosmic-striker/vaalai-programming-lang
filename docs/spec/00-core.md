@@ -37,7 +37,6 @@ are referenced by the grammar above but are not yet specified.
 
 The following are not yet defined:
 
-- identifier rule
 - string and escape rules
 - comments
 - backend keywords: `route`, `serve`, `respond`
@@ -78,3 +77,17 @@ Diagnostics:
 
 Numbers cover both integer and decimal literals; there is no separate integer
 token.
+
+### Identifier and keyword tokens
+
+Token kinds: `identifier` and `keyword`.
+
+Rule: an identifier starts with a letter (`a-z`, `A-Z`) or underscore (`_`), and
+continues with letters, digits (`0-9`), or underscores.
+
+- The first character is a letter (`a-z`, `A-Z`) or underscore (`_`).
+- Subsequent characters are letters, digits (`0-9`), or underscores.
+- Keywords are identifiers whose text matches the core keyword list. The lexer
+  emits them with kind `keyword`; other identifiers use kind `identifier`.
+- This rule adds no keywords and leaves the existing core keyword list
+  unchanged.
