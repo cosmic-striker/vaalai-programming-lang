@@ -39,3 +39,11 @@
   other identifiers with kind `identifier`. Reason: the lexer tokenises
   keywords and identifiers with distinct kinds, and the spec referred vaguely
   to the core keyword list while describing keywords as identifiers.
+- Defined string literals in `docs/spec/00-core.md`: a string is a double quote,
+  any characters other than a double quote, then a closing double quote, with no
+  escape handling yet. The `string` token's text includes the surrounding
+  quotes, so the parser must strip them. An unterminated string is
+  `error.UnterminatedString`, reported at the opening quote with diagnostic kind
+  `unterminated_string`. Reason: the lexer now tokenises double-quoted strings
+  with no escapes, includes quotes in the token text, and reports unterminated
+  strings at the opening quote.

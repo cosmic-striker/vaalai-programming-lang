@@ -37,7 +37,6 @@ are referenced by the grammar above but are not yet specified.
 
 The following are not yet defined:
 
-- string and escape rules
 - comments
 - backend keywords: `route`, `serve`, `respond`
 
@@ -94,3 +93,28 @@ continues with letters, digits (`0-9`), or underscores.
   `identifier`.
 - Edge case: `1abc` is tokenised as the number `1` followed by the identifier
   `abc`, not as a single token.
+
+### String token
+
+Token kind: `string`.
+
+Rule: a string is a double quote (`"`), then any characters other than a double
+quote, then a closing double quote. There is no escape handling yet, so a
+backslash has no special meaning and `\"` does not embed a quote.
+
+```ebnf
+string = '"', { any character except '"' }, '"';
+```
+
+Rules and edge cases:
+
+- The token's text includes the surrounding quotes (for example, the source
+  `"hi"` produces a `string` token whose text is `"hi"`). The parser must strip
+  the surrounding quotes to obtain the string value.
+- An unterminated string, such as `"abc` with no closing quote, is rejected with
+  `error.UnterminatedString`. The diagnostic has kind `unterminated_string` and
+  is positioned at the opening quote.
+
+Diagnostics:
+
+- Unterminated strings are positioned at the opening quote of the string token.
