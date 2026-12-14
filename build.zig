@@ -64,6 +64,7 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     keywords_root.addImport("token", token_module);
+    keywords_root.addImport("lexer", lexer_module);
 
     const keyword_tests = b.addTest(.{ .root_module = keywords_root });
     test_step.dependOn(&b.addRunArtifact(keyword_tests).step);
