@@ -63,9 +63,9 @@ Rules and edge cases:
   `invalid_number` (`InvalidNumber`). A `.` must be followed by at least one
   digit.
 - A second dot, as in `1.2.3`, does not extend the number. The lexer emits a
-  `number` token for `1.2`, then rejects the following `.` with diagnostic kind
-  `invalid_character` (`InvalidCharacter`). The second dot is not reported as
-  `InvalidNumber`.
+  `number` token for `1.2`, then an `operator` token for `.`, then a `number`
+  token for `3`. The second dot is not reported as `InvalidNumber` or
+  `InvalidCharacter`.
 - Empty input produces only an `eof` token at line 1, column 1.
 
 Diagnostics:
@@ -76,6 +76,23 @@ Diagnostics:
 
 Numbers cover both integer and decimal literals; there is no separate integer
 token.
+
+### Operator and punctuation tokens
+
+Token kind: `operator`.
+
+The exact set of operator and punctuation tokens is:
+
+`+ - * / % = == != < > <= >= && || ! ( ) { } [ ] , ; : .`
+
+Rules:
+
+- All of these tokens have kind `operator`.
+- Lexing uses longest match: `<=`, `>=`, `==`, `!=`, `&&`, and `||` are each
+  single tokens.
+- A single-character operator or punctuation token matches only when no longer
+  operator matches. For example, `<` followed by `=` is the single token `<=`,
+  while a standalone `<` is the token `<`.
 
 ### Identifier and keyword tokens
 

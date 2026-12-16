@@ -55,3 +55,15 @@
   lexer allows newlines in double-quoted strings, updates line and column while
   scanning them, and increments columns per byte, so non-ASCII text affects the
   columns of later tokens.
+- Defined the operator and punctuation tokens in `docs/spec/00-core.md`: the
+  exact set is `+ - * / % = == != < > <= >= && || ! ( ) { } [ ] , ; : .`, all
+  with kind `operator`. Lexing uses longest match, so `<=`, `>=`, `==`, `!=`,
+  `&&`, and `||` are single tokens; single-character operators match only when
+  no longer operator matches. Reason: `.` is needed for member access, and
+  longest match keeps `<=` and `==` (and the other two-character operators) as
+  single tokens.
+- Revised the `1.2.3` rule in `docs/spec/00-core.md`: it now lexes as the number
+  `1.2`, the operator `.`, and the number `3`. Reason: the dot is a valid
+  operator token for member access, so it is no longer an invalid character.
+  This supersedes the earlier rule that a second dot in `1.2.3` was
+  `InvalidCharacter`.
