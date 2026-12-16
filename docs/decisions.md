@@ -17,7 +17,9 @@
 - A second dot such as `1.2.3` is not part of the number: the lexer emits
   `number` for `1.2`, then rejects the following `.` as `InvalidCharacter` at
   the offending dot. Reason: after a complete number, the next `.` is simply an
-  unexpected character.
+  unexpected character. **(Superseded by the 2026-12-16 number-dot revision:
+  `.` is now an operator, so `1.2.3` lexes as number `1.2`, operator `.`,
+  number `3`.)**
 - Empty input yields only an `eof` token at line 1, column 1. Invalid numbers
   are reported at the start of the number token; invalid characters at the
   offending character.
