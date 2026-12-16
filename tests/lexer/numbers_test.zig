@@ -82,15 +82,21 @@ test "unexpected character is invalid" {
     try expectDiagnostic(.invalid_character, 1, 1, diagnostic);
 }
 
-test "second dot is an invalid character" {
+test "second dot is an operator token" {
     var diagnostic: lexer.Diagnostic = undefined;
+    const tokens = try lexer.lex(std.testing.allocator, "1.2.3", &diagnostic);
+    defer std.testing.allocator.free(tokens);
 
-    try std.testing.expectError(
-        error.InvalidCharacter,
-        lexer.lex(std.testing.allocator, "1.2.3", &diagnostic),
-    );
+    const dump = try dumpTokens(std.testing.allocator, tokens);
+    defer std.testing.allocator.free(dump);
 
-    try expectDiagnostic(.invalid_character, 1, 4, diagnostic);
+    try std.testing.expectEqualStrings(
+        \\number@1:1:1.2
+        \\operator@1:4:.
+        \\number@1:5:3
+        \\eof@1:6:
+        \\
+    , dump);
 }
 
 test "invalid character after a number cleans up tokens" {

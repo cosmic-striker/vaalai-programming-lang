@@ -23,6 +23,22 @@ fn isIdentifierContinue(char: u8) bool {
     return std.ascii.isAlphanumeric(char) or char == '_';
 }
 
+// Longest operators must come first so `<=` wins over `<`.
+const operators = [_][]const u8{
+    "==", "!=", "<=", ">=", "&&", "||",
+    "+",  "-",  "*",  "/",  "%",  "=",
+    "<",  ">",  "!",  "(",  ")",  "{",
+    "}",  "[",  "]",  ",",  ";",  ":",
+    ".",
+};
+
+fn operatorLength(source: []const u8) ?usize {
+    for (operators) |operator| {
+        if (std.mem.startsWith(u8, source, operator)) return operator.len;
+    }
+    return null;
+}
+
 /// Tokenise `source`. The returned tokens reference `source`; the caller owns
 /// only the token slice and must free it with `allocator`. On a lexical error,
 /// `diagnostic` is set to the position of the offending token.
@@ -137,6 +153,18 @@ pub fn lex(
                 });
             },
             else => {
+                if (operatorLength(source[index..])) |length| {
+                    try tokens.append(allocator, .{
+                        .kind = .operator,
+                        .text = source[index .. index + length],
+                        .line = line,
+                        .column = column,
+                    });
+                    index += length;
+                    column += @intCast(length);
+                    continue;
+                }
+
                 diagnostic.* = .{
                     .kind = .invalid_character,
                     .line = line,
