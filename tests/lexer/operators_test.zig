@@ -65,3 +65,43 @@ test "operator token dump" {
         \\
     );
 }
+
+test "remaining operator and punctuation token dump" {
+    try expectDump("> >= !=",
+        \\operator@1:1:>
+        \\operator@1:3:>=
+        \\operator@1:6:!=
+        \\eof@1:8:
+        \\
+    );
+
+    try expectDump("+ - * / %",
+        \\operator@1:1:+
+        \\operator@1:3:-
+        \\operator@1:5:*
+        \\operator@1:7:/
+        \\operator@1:9:%
+        \\eof@1:10:
+        \\
+    );
+
+    try expectDump("( ) { } [ ]",
+        \\operator@1:1:(
+        \\operator@1:3:)
+        \\operator@1:5:{
+        \\operator@1:7:}
+        \\operator@1:9:[
+        \\operator@1:11:]
+        \\eof@1:12:
+        \\
+    );
+
+    try expectDump(", ; : .",
+        \\operator@1:1:,
+        \\operator@1:3:;
+        \\operator@1:5::
+        \\operator@1:7:.
+        \\eof@1:8:
+        \\
+    );
+}
