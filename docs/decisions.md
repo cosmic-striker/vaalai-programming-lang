@@ -44,9 +44,14 @@
   escape handling yet. The `string` token's text includes the surrounding
   quotes, so the parser must strip them. An unterminated string is
   `error.UnterminatedString`, reported at the opening quote with diagnostic kind
-  `unterminated_string`. A string may span multiple lines, and `line` and
-  `column` advance normally across a newline inside it. Columns are 1-based byte
-  offsets, not Unicode character counts, so non-ASCII text affects the columns of
-  later tokens. Reason: the lexer now tokenises double-quoted strings with no
-  escapes, includes quotes in the token text, reports unterminated strings at the
-  opening quote, and tracks positions by byte.
+  `unterminated_string`. Reason: the lexer now tokenises double-quoted strings
+  with no escapes, includes quotes in the token text, and reports unterminated
+  strings at the opening quote.
+
+## 2026-12-16
+- Clarified in `docs/spec/00-core.md` that a string may span multiple lines,
+  that `line` and `column` advance normally across a newline inside a string,
+  and that columns count bytes rather than Unicode characters. Reason: the
+  lexer allows newlines in double-quoted strings, updates line and column while
+  scanning them, and increments columns per byte, so non-ASCII text affects the
+  columns of later tokens.
