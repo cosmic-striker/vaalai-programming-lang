@@ -248,6 +248,36 @@ pub const Parser = struct {
         return expr;
     }
 
+    /// Parse a comparison expression: left-associative `<`, `>`, `<=`, and
+    /// `>=` over term operands.
+    pub fn parseCompare(self: *Parser) ParseError!ast.Expr {
+        var expr = try self.parseTerm();
+
+        while (true) {
+            const tok = self.current();
+            if (tok.kind != .operator or
+                !(std.mem.eql(u8, tok.text, "<") or
+                    std.mem.eql(u8, tok.text, ">") or
+                    std.mem.eql(u8, tok.text, "<=") or
+                    std.mem.eql(u8, tok.text, ">=")))
+            {
+                break;
+            }
+
+            _ = self.advance();
+            const right = try self.parseTerm();
+            const left_ptr = try self.allocExpr(expr);
+            const right_ptr = try self.allocExpr(right);
+            expr = .{ .binary_expr = .{
+                .operator = tok.text,
+                .left = left_ptr,
+                .right = right_ptr,
+            } };
+        }
+
+        return expr;
+    }
+
     fn parseArgs(self: *Parser) ParseError![]const *ast.Expr {
         const allocator = self.arena.allocator();
         var args: std.ArrayList(*ast.Expr) = .empty;
@@ -269,8 +299,8 @@ pub const Parser = struct {
         return args.toOwnedSlice(allocator);
     }
 
-    // Temporary until comparison expressions are implemented.
+    // Temporary until equality expressions are implemented.
     fn parseExpr(self: *Parser) ParseError!ast.Expr {
-        return self.parseTerm();
+        return self.parseCompare();
     }
 };
