@@ -81,6 +81,9 @@ The `array_lit`, `object_lit`, and `fn_expr` productions are still not yet
 specified; the parser rules name their AST nodes without defining their
 syntax.
 
+AST nodes returned by the parser are valid only until `Parser.deinit` is
+called: the parser owns the arena allocation backing composite AST nodes.
+
 ## Open
 
 The following are not yet defined:

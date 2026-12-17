@@ -87,3 +87,7 @@
   expressions, and a trailing comma is not allowed. Reason: specifies the call
   argument list used by the implemented postfix parser and closes the `args`
   helper nonterminal.
+- Commit `d3dc4aa` implemented `args` argument-list parsing before the spec
+  defined it; the spec was updated in commit `65044e2` to match the
+  implementation. Reason: records the ordering between implementation and
+  specification without rewriting earlier entries.
