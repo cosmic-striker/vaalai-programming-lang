@@ -66,7 +66,7 @@ fn expectSnapshotWith(parse: ParseFn, source: []const u8, expected: []const u8) 
 fn expectErrorWith(
     parse: ParseFn,
     source: []const u8,
-    expected_error: anyerror,
+    expected_error: core.ParseError,
     expected_kind: core.DiagnosticKind,
     expected_line: u32,
     expected_column: u32,
@@ -95,7 +95,7 @@ pub fn expectPostfixSnapshot(source: []const u8, expected: []const u8) !void {
 
 pub fn expectPrimaryError(
     source: []const u8,
-    expected_error: anyerror,
+    expected_error: core.ParseError,
     expected_kind: core.DiagnosticKind,
     expected_line: u32,
     expected_column: u32,
@@ -112,7 +112,7 @@ pub fn expectPrimaryError(
 
 pub fn expectPostfixError(
     source: []const u8,
-    expected_error: anyerror,
+    expected_error: core.ParseError,
     expected_kind: core.DiagnosticKind,
     expected_line: u32,
     expected_column: u32,

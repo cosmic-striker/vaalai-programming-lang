@@ -25,3 +25,11 @@ test "postfix expression AST snapshot" {
 test "missing closing paren in argument list reports diagnostic" {
     try support.expectPostfixError("f(1, 2", error.ExpectedRParen, .expected_rparen, 1, 7);
 }
+
+test "missing member identifier reports diagnostic" {
+    try support.expectPostfixError("a.", error.ExpectedIdentifier, .expected_identifier, 1, 3);
+}
+
+test "missing closing bracket reports diagnostic" {
+    try support.expectPostfixError("a[0", error.ExpectedRBracket, .expected_rbracket, 1, 4);
+}
