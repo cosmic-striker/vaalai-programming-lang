@@ -158,4 +158,16 @@ pub fn build(b: *std.Build) void {
 
     const factor_tests = b.addTest(.{ .root_module = factor_root });
     test_step.dependOn(&b.addRunArtifact(factor_tests).step);
+
+    const term_root = b.createModule(.{
+        .root_source_file = b.path("tests/parser/term_test.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    term_root.addImport("ast", ast_module);
+    term_root.addImport("core", parser_core_module);
+    term_root.addImport("lexer", lexer_module);
+
+    const term_tests = b.addTest(.{ .root_module = term_root });
+    test_step.dependOn(&b.addRunArtifact(term_tests).step);
 }

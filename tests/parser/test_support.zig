@@ -113,6 +113,10 @@ pub fn expectFactorSnapshot(source: []const u8, expected: []const u8) !void {
     return expectSnapshotWith(core.Parser.parseFactor, source, expected);
 }
 
+pub fn expectTermSnapshot(source: []const u8, expected: []const u8) !void {
+    return expectSnapshotWith(core.Parser.parseTerm, source, expected);
+}
+
 pub fn expectPrimaryError(
     source: []const u8,
     expected_error: core.ParseError,
@@ -173,6 +177,23 @@ pub fn expectFactorError(
 ) !void {
     return expectErrorWith(
         core.Parser.parseFactor,
+        source,
+        expected_error,
+        expected_kind,
+        expected_line,
+        expected_column,
+    );
+}
+
+pub fn expectTermError(
+    source: []const u8,
+    expected_error: core.ParseError,
+    expected_kind: core.DiagnosticKind,
+    expected_line: u32,
+    expected_column: u32,
+) !void {
+    return expectErrorWith(
+        core.Parser.parseTerm,
         source,
         expected_error,
         expected_kind,
