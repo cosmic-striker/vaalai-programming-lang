@@ -173,6 +173,25 @@ pub const Parser = struct {
         return expr;
     }
 
+    /// Parse a unary expression: prefix `!` or `-` applied to another unary
+    /// expression, otherwise a postfix expression.
+    pub fn parseUnary(self: *Parser) ParseError!ast.Expr {
+        const tok = self.current();
+        if (tok.kind == .operator and
+            (std.mem.eql(u8, tok.text, "!") or std.mem.eql(u8, tok.text, "-")))
+        {
+            _ = self.advance();
+            const operand = try self.parseUnary();
+            const operand_ptr = try self.allocExpr(operand);
+            return .{ .unary_expr = .{
+                .operator = tok.text,
+                .operand = operand_ptr,
+            } };
+        }
+
+        return self.parsePostfix();
+    }
+
     fn parseArgs(self: *Parser) ParseError![]const *ast.Expr {
         const allocator = self.arena.allocator();
         var args: std.ArrayList(*ast.Expr) = .empty;
@@ -194,8 +213,8 @@ pub const Parser = struct {
         return args.toOwnedSlice(allocator);
     }
 
-    // Temporary until unary and binary expressions are implemented.
+    // Temporary until binary expressions are implemented.
     fn parseExpr(self: *Parser) ParseError!ast.Expr {
-        return self.parsePostfix();
+        return self.parseUnary();
     }
 };

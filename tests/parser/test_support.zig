@@ -34,6 +34,11 @@ fn writeExpr(out: *std.Io.Writer.Allocating, expr: ast.Expr) !void {
             try writeExpr(out, index.index.*);
             try out.writer.writeAll(")");
         },
+        .unary_expr => |unary| {
+            try out.writer.print("UnaryExpr({s}, ", .{unary.operator});
+            try writeExpr(out, unary.operand.*);
+            try out.writer.writeAll(")");
+        },
     }
 }
 
@@ -93,6 +98,10 @@ pub fn expectPostfixSnapshot(source: []const u8, expected: []const u8) !void {
     return expectSnapshotWith(core.Parser.parsePostfix, source, expected);
 }
 
+pub fn expectUnarySnapshot(source: []const u8, expected: []const u8) !void {
+    return expectSnapshotWith(core.Parser.parseUnary, source, expected);
+}
+
 pub fn expectPrimaryError(
     source: []const u8,
     expected_error: core.ParseError,
@@ -119,6 +128,23 @@ pub fn expectPostfixError(
 ) !void {
     return expectErrorWith(
         core.Parser.parsePostfix,
+        source,
+        expected_error,
+        expected_kind,
+        expected_line,
+        expected_column,
+    );
+}
+
+pub fn expectUnaryError(
+    source: []const u8,
+    expected_error: core.ParseError,
+    expected_kind: core.DiagnosticKind,
+    expected_line: u32,
+    expected_column: u32,
+) !void {
+    return expectErrorWith(
+        core.Parser.parseUnary,
         source,
         expected_error,
         expected_kind,
