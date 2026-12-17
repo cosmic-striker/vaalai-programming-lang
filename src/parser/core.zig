@@ -192,6 +192,35 @@ pub const Parser = struct {
         return self.parsePostfix();
     }
 
+    /// Parse a multiplicative expression: left-associative `*`, `/`, and `%`
+    /// over unary operands.
+    pub fn parseFactor(self: *Parser) ParseError!ast.Expr {
+        var expr = try self.parseUnary();
+
+        while (true) {
+            const tok = self.current();
+            if (tok.kind != .operator or
+                !(std.mem.eql(u8, tok.text, "*") or
+                    std.mem.eql(u8, tok.text, "/") or
+                    std.mem.eql(u8, tok.text, "%")))
+            {
+                break;
+            }
+
+            _ = self.advance();
+            const right = try self.parseUnary();
+            const left_ptr = try self.allocExpr(expr);
+            const right_ptr = try self.allocExpr(right);
+            expr = .{ .binary_expr = .{
+                .operator = tok.text,
+                .left = left_ptr,
+                .right = right_ptr,
+            } };
+        }
+
+        return expr;
+    }
+
     fn parseArgs(self: *Parser) ParseError![]const *ast.Expr {
         const allocator = self.arena.allocator();
         var args: std.ArrayList(*ast.Expr) = .empty;
@@ -213,8 +242,8 @@ pub const Parser = struct {
         return args.toOwnedSlice(allocator);
     }
 
-    // Temporary until binary expressions are implemented.
+    // Temporary until additive expressions are implemented.
     fn parseExpr(self: *Parser) ParseError!ast.Expr {
-        return self.parseUnary();
+        return self.parseFactor();
     }
 };

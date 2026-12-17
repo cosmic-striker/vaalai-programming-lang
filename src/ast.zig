@@ -10,6 +10,7 @@ pub const Expr = union(enum) {
     member_expr: MemberExpr,
     index_expr: IndexExpr,
     unary_expr: UnaryExpr,
+    binary_expr: BinaryExpr,
 };
 
 pub const NumberLit = struct {
@@ -49,4 +50,10 @@ pub const IndexExpr = struct {
 pub const UnaryExpr = struct {
     operator: []const u8,
     operand: *Expr,
+};
+
+pub const BinaryExpr = struct {
+    operator: []const u8,
+    left: *Expr,
+    right: *Expr,
 };
