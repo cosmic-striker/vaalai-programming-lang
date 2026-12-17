@@ -11,12 +11,19 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
 
+    const diagnostics_module = b.createModule(.{
+        .root_source_file = b.path("src/diagnostics.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+
     const root_module = b.createModule(.{
         .root_source_file = b.path("src/main.zig"),
         .target = target,
         .optimize = optimize,
     });
     root_module.addImport("token", token_module);
+    root_module.addImport("diagnostics", diagnostics_module);
 
     const exe = b.addExecutable(.{
         .name = "val",
@@ -38,6 +45,7 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     lexer_module.addImport("token", token_module);
+    lexer_module.addImport("diagnostics", diagnostics_module);
     const lexer_root = b.createModule(.{
         .root_source_file = b.path("tests/lexer/numbers_test.zig"),
         .target = target,
@@ -88,4 +96,30 @@ pub fn build(b: *std.Build) void {
 
     const keyword_tests = b.addTest(.{ .root_module = keywords_root });
     test_step.dependOn(&b.addRunArtifact(keyword_tests).step);
+
+    const ast_module = b.createModule(.{
+        .root_source_file = b.path("src/ast.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    const parser_core_module = b.createModule(.{
+        .root_source_file = b.path("src/parser/core.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    parser_core_module.addImport("ast", ast_module);
+    parser_core_module.addImport("diagnostics", diagnostics_module);
+    parser_core_module.addImport("lexer", lexer_module);
+
+    const primary_root = b.createModule(.{
+        .root_source_file = b.path("tests/parser/primary_test.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    primary_root.addImport("ast", ast_module);
+    primary_root.addImport("core", parser_core_module);
+    primary_root.addImport("lexer", lexer_module);
+
+    const primary_tests = b.addTest(.{ .root_module = primary_root });
+    test_step.dependOn(&b.addRunArtifact(primary_tests).step);
 }

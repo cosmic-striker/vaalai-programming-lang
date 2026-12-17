@@ -1,5 +1,5 @@
 const std = @import("std");
-const diagnostics = @import("diagnostics.zig");
+const diagnostics = @import("diagnostics");
 const token = @import("token");
 
 pub const Token = struct {
