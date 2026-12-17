@@ -33,3 +33,14 @@ test "missing member identifier reports diagnostic" {
 test "missing closing bracket reports diagnostic" {
     try support.expectPostfixError("a[0", error.ExpectedRBracket, .expected_rbracket, 1, 4);
 }
+
+test "empty argument list parses as a call with no arguments" {
+    try support.expectPostfixSnapshot("f()",
+        \\CallExpr(Identifier(f), [])
+        \\
+    );
+}
+
+test "trailing comma in argument list is rejected" {
+    try support.expectPostfixError("f(1,)", error.ExpectedExpression, .expected_expression, 1, 5);
+}
