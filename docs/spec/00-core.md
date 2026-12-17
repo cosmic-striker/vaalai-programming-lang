@@ -27,11 +27,15 @@ term        = factor { ( "+" | "-" ) factor } ;
 factor      = unary { ( "*" | "/" | "%" ) unary } ;
 unary       = ( "!" | "-" ) unary | postfix ;
 postfix     = primary { "(" args ")" | "." IDENT | "[" expr "]" } ;
+args        = [ expr { "," expr } ] ;
 primary     = NUMBER | STRING | "true" | "false" | "null" | IDENT | "(" expr ")" | array_lit | object_lit | fn_expr ;
 ```
 
-Helper nonterminals `type`, `args`, `array_lit`, `object_lit`, and `fn_expr`
-are referenced by the grammar above but are not yet specified.
+`args` is the call argument list. An empty argument list `()` is allowed, and
+arguments are comma-separated expressions. A trailing comma is not allowed.
+
+Helper nonterminals `type`, `array_lit`, `object_lit`, and `fn_expr` are
+referenced by the grammar above but are not yet specified.
 
 ## Parser rules
 

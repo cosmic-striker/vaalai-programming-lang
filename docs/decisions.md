@@ -28,9 +28,9 @@
   examples, and edge cases are retained. Reason: establishes a parser baseline
   for the shared grammar.
 - Comments, backend keywords (`route`, `serve`, `respond`), and the helper
-  nonterminals `type`, `args`, `array_lit`, `object_lit`, and `fn_expr` remain
-  open; they are referenced but not yet specified, and no productions were
-  invented for them.
+  nonterminals `type`, `array_lit`, `object_lit`, and `fn_expr` remain open;
+  they are referenced but not yet specified, and no productions were invented
+  for them.
 
 ## 2026-12-14
 - Defined identifier and keyword tokens in `docs/spec/00-core.md`: an identifier
@@ -82,3 +82,8 @@
   establishes the parser implementation contract for the existing grammar
   without changing any grammar rule. The unspecified `array_lit`, `object_lit`,
   and `fn_expr` productions are named only, not invented.
+- Defined `args` in `docs/spec/00-core.md` as `args = [ expr { "," expr } ] ;`.
+  An empty argument list `()` is allowed, arguments are comma-separated
+  expressions, and a trailing comma is not allowed. Reason: specifies the call
+  argument list used by the implemented postfix parser and closes the `args`
+  helper nonterminal.
