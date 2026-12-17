@@ -69,3 +69,16 @@
   operator token for member access, so it is no longer an invalid character.
   This supersedes the earlier rule that a second dot in `1.2.3` was
   `InvalidCharacter`.
+
+## 2026-12-17
+- Added a `Parser rules` section to `docs/spec/00-core.md` mapping each rule in
+  the existing core expression chain (`assign` through `primary`) to its
+  operators/tokens, precedence level, associativity, and AST node
+  (`AssignExpr`, `BinaryExpr`, `UnaryExpr`, `CallExpr`, `MemberExpr`,
+  `IndexExpr`, `NumberLit`, `StringLit`, `BoolLit`, `NullLit`, `Identifier`,
+  `ArrayLit`, `ObjectLit`, `FnExpr`). Assignment is lowest and primary highest;
+  binary operators are left-associative, assignment and unary are
+  right-associative, and postfix chains apply left-to-right. Reason:
+  establishes the parser implementation contract for the existing grammar
+  without changing any grammar rule. The unspecified `array_lit`, `object_lit`,
+  and `fn_expr` productions are named only, not invented.

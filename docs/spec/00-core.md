@@ -33,6 +33,50 @@ primary     = NUMBER | STRING | "true" | "false" | "null" | IDENT | "(" expr ")"
 Helper nonterminals `type`, `args`, `array_lit`, `object_lit`, and `fn_expr`
 are referenced by the grammar above but are not yet specified.
 
+## Parser rules
+
+The parser implements the core expression chain below without changing the
+grammar. Precedence runs from lowest (loosest) to highest (tightest):
+`assign`, `logic_or`, `logic_and`, `equality`, `compare`, `term`, `factor`,
+`unary`, `postfix`, `primary`. Each higher rule binds tighter than the rule
+before it. Binary operators are left-associative unless noted otherwise.
+
+- `assign`: handles `IDENT "=" assign` only. Precedence: lowest (looser than
+  `logic_or`). Right-associative. Produces `AssignExpr`. The assignment target
+  is restricted to `IDENT`; there is no general assignment target expression.
+- `logic_or`: handles `||` between `logic_and` operands. Precedence: above
+  `assign`, below `logic_and`. Left-associative. Produces `BinaryExpr`.
+- `logic_and`: handles `&&` between `equality` operands. Precedence: above
+  `logic_or`, below `equality`. Left-associative. Produces `BinaryExpr`.
+- `equality`: handles `==` and `!=` between `compare` operands. Precedence:
+  above `logic_and`, below `compare`. Left-associative. Produces `BinaryExpr`.
+- `compare`: handles `<`, `>`, `<=`, and `>=` between `term` operands.
+  Precedence: above `equality`, below `term`. Left-associative. Produces
+  `BinaryExpr`.
+- `term`: handles `+` and `-` between `factor` operands. Precedence: above
+  `compare`, below `factor`. Left-associative. Produces `BinaryExpr`.
+- `factor`: handles `*`, `/`, and `%` between `unary` operands. Precedence:
+  above `term`, below `unary`. Left-associative. Produces `BinaryExpr`.
+- `unary`: handles prefix `!` and `-`. Precedence: above `factor`, below
+  `postfix`. Right-associative (per the grammar `unary = ( "!" | "-" ) unary |
+  postfix`). Produces `UnaryExpr`.
+- `postfix`: handles call `"(" args ")"`, member access `"." IDENT`, and index
+  `"[" expr "]"`. Precedence: above `unary`, below `primary`. Postfix chains
+  are applied left-to-right (the leftmost operand is the base, and each
+  following suffix wraps the result of the previous one). Produces `CallExpr`
+  for calls, `MemberExpr` for member access, and `IndexExpr` for indexing.
+- `primary`: handles `NUMBER`, `STRING`, `true`/`false`, `null`, `IDENT`,
+  grouping `"(" expr ")"`, and `array_lit`/`object_lit`/`fn_expr`. Precedence:
+  highest. Produces `NumberLit` for `NUMBER`, `StringLit` for `STRING`,
+  `BoolLit` for `true`/`false`, `NullLit` for `null`, `Identifier` for `IDENT`,
+  `ArrayLit` for `array_lit`, `ObjectLit` for `object_lit`, and `FnExpr` for
+  `fn_expr`. Grouping `"(" expr ")"` yields the inner expression node with no
+  wrapper.
+
+The `array_lit`, `object_lit`, and `fn_expr` productions are still not yet
+specified; the parser rules name their AST nodes without defining their
+syntax.
+
 ## Open
 
 The following are not yet defined:
