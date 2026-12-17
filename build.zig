@@ -122,4 +122,16 @@ pub fn build(b: *std.Build) void {
 
     const primary_tests = b.addTest(.{ .root_module = primary_root });
     test_step.dependOn(&b.addRunArtifact(primary_tests).step);
+
+    const postfix_root = b.createModule(.{
+        .root_source_file = b.path("tests/parser/postfix_test.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    postfix_root.addImport("ast", ast_module);
+    postfix_root.addImport("core", parser_core_module);
+    postfix_root.addImport("lexer", lexer_module);
+
+    const postfix_tests = b.addTest(.{ .root_module = postfix_root });
+    test_step.dependOn(&b.addRunArtifact(postfix_tests).step);
 }

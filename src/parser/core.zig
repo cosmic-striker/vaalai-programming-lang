@@ -9,19 +9,31 @@ pub const Diagnostic = diagnostics.Diagnostic;
 pub const DiagnosticKind = diagnostics.Kind;
 pub const ParseError = error{
     ExpectedExpression,
+    ExpectedIdentifier,
     ExpectedRParen,
-};
+    ExpectedRBracket,
+} || std.mem.Allocator.Error;
 
 pub const Parser = struct {
+    arena: std.heap.ArenaAllocator,
     tokens: []const lexer.Token,
-    index: usize = 0,
     diagnostic: *Diagnostic,
+    index: usize = 0,
 
-    pub fn init(tokens: []const lexer.Token, diagnostic: *Diagnostic) Parser {
+    pub fn init(
+        backing_allocator: std.mem.Allocator,
+        tokens: []const lexer.Token,
+        diagnostic: *Diagnostic,
+    ) Parser {
         return .{
+            .arena = std.heap.ArenaAllocator.init(backing_allocator),
             .tokens = tokens,
             .diagnostic = diagnostic,
         };
+    }
+
+    pub fn deinit(self: *Parser) void {
+        self.arena.deinit();
     }
 
     fn current(self: *const Parser) lexer.Token {
@@ -34,12 +46,23 @@ pub const Parser = struct {
         return tok;
     }
 
+    fn isOperator(self: *const Parser, text: []const u8) bool {
+        const tok = self.current();
+        return tok.kind == .operator and std.mem.eql(u8, tok.text, text);
+    }
+
     fn setDiagnostic(self: *Parser, kind: DiagnosticKind, tok: lexer.Token) void {
         self.diagnostic.* = .{
             .kind = kind,
             .line = tok.line,
             .column = tok.column,
         };
+    }
+
+    fn allocExpr(self: *Parser, expr: ast.Expr) std.mem.Allocator.Error!*ast.Expr {
+        const ptr = try self.arena.allocator().create(ast.Expr);
+        ptr.* = expr;
+        return ptr;
     }
 
     /// Parse a primary expression: a literal, identifier, or parenthesised
@@ -82,9 +105,8 @@ pub const Parser = struct {
                     _ = self.advance();
                     const inner = try self.parseExpr();
 
-                    const closing = self.current();
-                    if (closing.kind != .operator or !std.mem.eql(u8, closing.text, ")")) {
-                        self.setDiagnostic(.expected_rparen, closing);
+                    if (!self.isOperator(")")) {
+                        self.setDiagnostic(.expected_rparen, self.current());
                         return error.ExpectedRParen;
                     }
                     _ = self.advance();
@@ -101,8 +123,79 @@ pub const Parser = struct {
         }
     }
 
-    // Temporary until the rest of the core expression chain is implemented.
+    /// Parse a postfix expression: a primary followed by zero or more calls,
+    /// member accesses, and index operations, applied left-to-right.
+    pub fn parsePostfix(self: *Parser) ParseError!ast.Expr {
+        var expr = try self.parsePrimary();
+
+        while (true) {
+            if (self.isOperator("(")) {
+                _ = self.advance();
+                const args = try self.parseArgs();
+
+                if (!self.isOperator(")")) {
+                    self.setDiagnostic(.expected_rparen, self.current());
+                    return error.ExpectedRParen;
+                }
+                _ = self.advance();
+
+                const callee = try self.allocExpr(expr);
+                expr = .{ .call_expr = .{ .callee = callee, .args = args } };
+            } else if (self.isOperator(".")) {
+                _ = self.advance();
+                const member = self.current();
+                if (member.kind != .identifier) {
+                    self.setDiagnostic(.expected_identifier, member);
+                    return error.ExpectedIdentifier;
+                }
+                _ = self.advance();
+
+                const object = try self.allocExpr(expr);
+                expr = .{ .member_expr = .{ .object = object, .member = member.text } };
+            } else if (self.isOperator("[")) {
+                _ = self.advance();
+                const index = try self.parseExpr();
+
+                if (!self.isOperator("]")) {
+                    self.setDiagnostic(.expected_rbracket, self.current());
+                    return error.ExpectedRBracket;
+                }
+                _ = self.advance();
+
+                const target = try self.allocExpr(expr);
+                const index_ptr = try self.allocExpr(index);
+                expr = .{ .index_expr = .{ .target = target, .index = index_ptr } };
+            } else {
+                break;
+            }
+        }
+
+        return expr;
+    }
+
+    fn parseArgs(self: *Parser) ParseError![]const *ast.Expr {
+        const allocator = self.arena.allocator();
+        var args: std.ArrayList(*ast.Expr) = .empty;
+        errdefer args.deinit(allocator);
+
+        if (self.isOperator(")")) {
+            return args.toOwnedSlice(allocator);
+        }
+
+        while (true) {
+            const arg = try self.parseExpr();
+            const arg_ptr = try self.allocExpr(arg);
+            try args.append(allocator, arg_ptr);
+
+            if (!self.isOperator(",")) break;
+            _ = self.advance();
+        }
+
+        return args.toOwnedSlice(allocator);
+    }
+
+    // Temporary until unary and binary expressions are implemented.
     fn parseExpr(self: *Parser) ParseError!ast.Expr {
-        return self.parsePrimary();
+        return self.parsePostfix();
     }
 };

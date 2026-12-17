@@ -4,7 +4,9 @@ pub const Kind = enum {
     invalid_number,
     unterminated_string,
     expected_expression,
+    expected_identifier,
     expected_rparen,
+    expected_rbracket,
 };
 
 /// A problem at a source position. The file name will be added later.

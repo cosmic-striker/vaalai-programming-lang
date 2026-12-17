@@ -6,6 +6,9 @@ pub const Expr = union(enum) {
     bool_lit: BoolLit,
     null_lit: NullLit,
     identifier: Identifier,
+    call_expr: CallExpr,
+    member_expr: MemberExpr,
+    index_expr: IndexExpr,
 };
 
 pub const NumberLit = struct {
@@ -25,4 +28,19 @@ pub const NullLit = struct {};
 
 pub const Identifier = struct {
     name: []const u8,
+};
+
+pub const CallExpr = struct {
+    callee: *Expr,
+    args: []const *Expr,
+};
+
+pub const MemberExpr = struct {
+    object: *Expr,
+    member: []const u8,
+};
+
+pub const IndexExpr = struct {
+    target: *Expr,
+    index: *Expr,
 };
